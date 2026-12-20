@@ -14,6 +14,7 @@ scripts that run the Actor: `python/example.py` and `js/example.mjs`.
 | Actor | What it returns | Price per 1,000 results | Links |
 |---|---|---|---|
 | [Kick Scraper](kick/) | Kick channel stats and live status; a row only when a streamer goes live or offline; clips, past streams, live directory | $2.90 | [Store](https://apify.com/innovatica-ai/kick-scraper) · [Overview](https://innovatica.ai/apify/kick-live-status-api/) |
+| [YouTube Channel Monitor](youtube/) | Whether YouTube channels are live, with viewers and every live or scheduled stream; new uploads with views and likes; a row only when something changed | $2.50 | [Store](https://apify.com/innovatica-ai/youtube-channel-monitor) · [Overview](https://innovatica.ai/apify/youtube-channel-monitor-api/) |
 | [Snapchat Scraper](snapchat/) | Public Snapchat profiles (subscribers, bio, category) and their Spotlight videos with views, likes, comments, shares | $2.50 | [Store](https://apify.com/innovatica-ai/snapchat-scraper) · [Overview](https://innovatica.ai/apify/snapchat-spotlight-stats-api/) |
 | [Likee Scraper](likee/) | Likee videos and whole creator feeds: views, likes, comments, shares, engagement rate, hashtags, MP4 links | $9.90 | [Store](https://apify.com/innovatica-ai/likee-scraper) · [Overview](https://innovatica.ai/apify/likee-api/) |
 | [Kwai Scraper](kwai/) | Kwai videos, creator profiles and keyword search, with creator follower counts | $2.50 | [Store](https://apify.com/innovatica-ai/kwai-scraper) · [Overview](https://innovatica.ai/apify/kwai-api/) |
@@ -23,8 +24,8 @@ scripts that run the Actor: `python/example.py` and `js/example.mjs`.
 | [EU Tenders (TED) Scraper](ted/) | EU public tenders from TED by country, CPV code, keyword and date: buyer, value, deadline, links | $1.50 | [Store](https://apify.com/innovatica-ai/ted-tenders) · [Overview](https://innovatica.ai/apify/ted-tenders-api/) |
 
 Prices are the Apify Free plan price per 1,000 results, as listed on the Store in December 2026.
-Paid Apify plans (Bronze, Silver, Gold) pay less on every Actor except TED. The Kick and VK
-monitors also charge $1.00 per 1,000 checks that found nothing new, and Likee and Telegram a
+Paid Apify plans (Bronze, Silver, Gold) pay less on every Actor except TED. The Kick, VK and
+YouTube monitors also charge $1.00 per 1,000 checks that found nothing new, and Likee and Telegram a
 start fee of $0.00005 per run. The Store page always has
 the current price.
 

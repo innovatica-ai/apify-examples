@@ -1,0 +1,8 @@
+{
+  "channels": [
+    "@NASA"
+  ],
+  "mode": "both",
+  "maxItemsPerChannel": 5,
+  "maxResults": 20
+}
