@@ -1,0 +1,7 @@
+{
+  "channels": [
+    "kick"
+  ],
+  "resultType": "channels",
+  "maxResults": 10
+}

@@ -1,0 +1,7 @@
+{
+  "communities": [
+    "vk"
+  ],
+  "maxPostsPerCommunity": 10,
+  "maxResults": 10
+}

@@ -1,0 +1,13 @@
+{
+  "countries": [
+    "HR",
+    "SI"
+  ],
+  "cpvCodes": [
+    "72"
+  ],
+  "noticeKinds": [
+    "open"
+  ],
+  "maxResults": 20
+}

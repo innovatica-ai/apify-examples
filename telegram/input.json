@@ -1,0 +1,8 @@
+{
+  "channels": [
+    "@telegram"
+  ],
+  "lookbackHours": 168,
+  "maxPostsPerChannel": 20,
+  "maxResults": 20
+}

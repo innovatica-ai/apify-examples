@@ -1,0 +1,8 @@
+{
+  "searchQueries": [
+    "futebol"
+  ],
+  "maxVideosPerSearch": 20,
+  "includeAuthorStats": true,
+  "maxResults": 20
+}

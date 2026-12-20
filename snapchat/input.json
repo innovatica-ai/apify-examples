@@ -1,0 +1,8 @@
+{
+  "profiles": [
+    "nba"
+  ],
+  "resultType": "profilesAndSpotlights",
+  "maxSpotlightsPerProfile": 10,
+  "maxResults": 11
+}
