@@ -4,7 +4,7 @@
 [Overview](https://innovatica.ai/apify/likee-api/)
 
 Likee videos and whole creator feeds: views, likes, comments, shares, engagement rate, captions,
-hashtags, music and direct MP4 links. Start from an `@handle`, a profile link, a video link or a
+hashtags and music, plus direct MP4 links for video links. Start from an `@handle`, a profile link, a video link or a
 numeric creator ID. Optional creator profile rows and Likee's trending hashtags per country.
 $9.90 per 1,000 results on the Apify Free plan, less on paid plans.
 
@@ -39,7 +39,9 @@ Apify residential proxy; it is the Actor's default.
 ## Example output
 
 One row per video. Values below are invented; field names are as the Actor returns them
-(shortened; see the Store page for every field).
+(shortened; see the Store page for every field). This row comes from a video link
+(`source: "html"`). Rows from a creator feed (`source: "api"`) have the same fields, with
+`videoUrl`, `videoWatermarkedUrl` and `durationSeconds` set to `null`.
 
 ```json
 {
@@ -62,7 +64,7 @@ One row per video. Values below are invented; field names are as the Actor retur
   "authorUsername": "example_creator",
   "authorNickname": "Example Creator",
   "authorProfileUrl": "https://likee.video/@example_creator",
-  "source": "api",
+  "source": "html",
   "scrapedAt": "2026-12-20T08:00:00+00:00"
 }
 ```
