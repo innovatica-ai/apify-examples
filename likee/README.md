@@ -21,13 +21,13 @@ $9.90 per 1,000 results on the Apify Free plan, less on paid plans.
 
 ## Example input
 
-The scripts in `python/` and `js/` send this input ([input.json](input.json)). `1274310780` is
-the creator ID the Actor's input form is prefilled with; put your own creators in `uids`, or use
+The scripts in `python/` and `js/` send this input ([input.json](input.json)). `30007` is the
+creator ID of the official Likee US account (`@Likee_USA`); put your own creators in `uids`, or use
 `profiles` for `@handles` and profile links.
 
 ```json
 {
-  "uids": ["1274310780"],
+  "uids": ["30007"],
   "maxVideosPerProfile": 20,
   "maxResults": 20
 }
@@ -81,6 +81,42 @@ With `discover: "trendingHashtags"` the rows look like this instead:
   "discoverRank": 1
 }
 ```
+
+## n8n workflow
+
+[n8n/likee-creator-tracker.json](n8n/likee-creator-tracker.json) is a ready-to-import n8n workflow
+that tracks a list of Likee creators every morning:
+
+```mermaid
+flowchart LR
+  T["Every day 07:00"] --> S["Settings"] --> A["Likee Scraper<br/>on Apify"] --> P{"Profile row?"}
+  P -->|yes| C["Creators tab:<br/>followers per day"]
+  P -->|no| V["Score new videos:<br/>views per day, breakout"]
+  V --> G["Videos tab"]
+  V --> F["Breakouts only"] --> M["One Slack message"]
+```
+
+- One dated row per creator (followers, total likes, video count) in a **Creators** tab, so you
+  build a follower-growth history.
+- Only the videos that are new since the last run in a **Videos** tab, with views, likes,
+  comments, shares, engagement rate and views per day (`onlyNewResults: true`, so no video is
+  charged twice).
+- One Slack message listing the videos above your view and engagement thresholds; nothing on a
+  quiet day.
+
+Setup, about 5 minutes:
+
+1. In n8n, **Import from file** and pick the JSON.
+2. Create a **Header Auth** credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`, and
+   select it in *Run Likee Scraper on Apify*.
+3. Create a spreadsheet with two tabs, `Creators` and `Videos`; put its ID in both Google Sheets
+   nodes (replace `REPLACE_WITH_YOUR_SPREADSHEET_ID`) and sign in with Google.
+4. In *Send Slack alert*, sign in to Slack and pick a channel, or delete the last two nodes.
+5. Edit **Settings** (creators, videos per creator, `maxResults`, the breakout thresholds), run it
+   once by hand, check both tabs, then activate it.
+
+Every node has a note on the canvas. Each run is capped by `maxResults`; see the Store page for the
+price per 1,000 results.
 
 ## Run it
 

@@ -12,7 +12,7 @@ const ACTOR_ID = 'innovatica-ai/likee-scraper';
 
 // The same JSON you would paste into the Actor's input form on Apify.
 const input = {
-    uids: ['1274310780'],
+    uids: ['30007'],
     maxVideosPerProfile: 20,
     maxResults: 20,
 };

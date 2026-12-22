@@ -1,0 +1,561 @@
+{
+  "name": "Track Likee creators: new videos, follower growth and breakout alerts in Google Sheets and Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000001",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc035e77-908d-5636-8f7d-5e015871bf83",
+              "name": "creators",
+              "value": "@Likee_USA, @Likee_Official",
+              "type": "string"
+            },
+            {
+              "id": "734870a7-df85-52d6-a6d0-a3c629404ad1",
+              "name": "videosPerCreator",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "eec8c56a-adff-5353-917e-9ce7ceecb85c",
+              "name": "maxResults",
+              "value": 200,
+              "type": "number"
+            },
+            {
+              "id": "9a23c4e7-ee2d-57b5-96c6-18f17d6cc833",
+              "name": "breakoutMinViews",
+              "value": 10000,
+              "type": "number"
+            },
+            {
+              "id": "6eecde33-b7a3-5e68-be93-112e3b6b2420",
+              "name": "breakoutMinEngagement",
+              "value": 8,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000002",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/innovatica-ai~likee-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "clean",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  profiles: $json.creators.split(',').map(c => c.trim()).filter(Boolean),\n  creatorData: 'videosAndProfile',\n  maxVideosPerProfile: $json.videosPerCreator,\n  maxResults: $json.maxResults,\n  onlyNewResults: true\n}) }}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000003",
+      "name": "Run Likee Scraper on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Apify API token (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d0e7f8a-1b2c-4d3e-8f90-a1b2c3d4e5f6",
+              "leftValue": "={{ $json.rowType }}",
+              "rightValue": "profile",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000004",
+      "name": "Profile row?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea4ffc5a-83de-58cd-bc7a-5ea867e872ec",
+              "name": "date",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "dc4ba29d-8259-5c41-9818-f7035d43fce4",
+              "name": "creator",
+              "value": "={{ $json.authorUsername }}",
+              "type": "string"
+            },
+            {
+              "id": "86517545-c97a-5344-ae23-2f8cfc667a44",
+              "name": "creatorId",
+              "value": "={{ $json.authorUid }}",
+              "type": "string"
+            },
+            {
+              "id": "55a02b78-e008-526f-8ff6-625fa376f22e",
+              "name": "followers",
+              "value": "={{ $json.followers }}",
+              "type": "number"
+            },
+            {
+              "id": "e8dd2918-9144-5331-84f5-7c372eb714b5",
+              "name": "totalLikes",
+              "value": "={{ $json.totalLikes }}",
+              "type": "number"
+            },
+            {
+              "id": "1b73462a-1ad6-5ca0-a6fb-3b771660adb5",
+              "name": "videoCount",
+              "value": "={{ $json.authorVideoCount }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000005",
+      "name": "Follower snapshot",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Creators",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000006",
+      "name": "Append to Creators tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Video rows only (profile rows went the other way), scored against the Settings.\nconst cfg = $('Settings').first().json;\nconst now = Date.now();\nconst out = [];\nfor (const item of $input.all()) {\n  const v = item.json;\n  if (!v.postId) continue;\n  const ageDays = v.postedAtTimestamp ? Math.max(1, (now / 1000 - v.postedAtTimestamp) / 86400) : null;\n  const viewsPerDay = ageDays ? Math.round(v.views / ageDays) : null;\n  out.push({ json: {\n    postedAt: v.postedAt,\n    creator: v.authorUsername,\n    url: v.url,\n    caption: (v.caption || '').slice(0, 300),\n    hashtags: (v.hashtags || []).join(' '),\n    views: v.views,\n    likes: v.likes,\n    comments: v.comments,\n    shares: v.shares,\n    engagementRate: v.engagementRate,\n    viewsPerDay,\n    breakout: v.views >= cfg.breakoutMinViews && (v.engagementRate || 0) >= cfg.breakoutMinEngagement,\n    postId: v.postId,\n    scrapedAt: v.scrapedAt,\n  }});\n}\nreturn out;\n"
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000007",
+      "name": "Score new videos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Videos",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000008",
+      "name": "Append to Videos tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        380
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e1f8a9b-2c3d-4e5f-9a01-b2c3d4e5f6a7",
+              "leftValue": "={{ $json.breakout }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000009",
+      "name": "Breakout videos only",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One message for all breakout videos of this run.\nconst lines = $input.all().map(i => {\n  const v = i.json;\n  return `• @${v.creator}: ${v.views.toLocaleString('en-US')} views, ${v.engagementRate}% engagement, ${v.viewsPerDay ?? '?'} views/day\\n  ${v.url}`;\n});\nreturn [{ json: { text: `Likee breakout videos today (${lines.length}):\\n` + lines.join('\\n') } }];\n"
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000010",
+      "name": "Build alert message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_CHANNEL",
+          "mode": "name"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000011",
+      "name": "Send Slack alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1560,
+        580
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Likee creator tracker: new videos, follower growth and breakout alerts\n\n**Who it is for:** influencer and social-media teams, agencies and analysts who follow creators on Likee, the short-video app big in Russia, the CIS and the Middle East, where TikTok data alone leaves a gap.\n\n**What it does, every morning:**\n1. Runs the [Likee Scraper](https://apify.com/innovatica-ai/likee-scraper) on Apify for your creators (by @handle, profile link or numeric ID). No Likee account or login.\n2. Logs each creator's followers, total likes and video count to a **Creators** tab, so you get a growth history.\n3. Appends only the **new** videos since the last run to a **Videos** tab, with views, likes, comments, shares, engagement rate and views per day.\n4. Posts one Slack message listing the videos that broke out (views and engagement above your thresholds).\n\n**Setup (about 5 minutes)**\n- **Apify:** create a free account, copy your API token (Console > Settings > API & Integrations), then add a *Header Auth* credential: name `Authorization`, value `Bearer YOUR_TOKEN`.\n- **Google Sheets:** make a spreadsheet with two tabs, `Creators` and `Videos`, paste its ID into both Sheets nodes and sign in.\n- **Slack:** sign in and pick a channel in *Send Slack alert* (or delete the last two nodes).\n- Edit **Settings**, run once by hand, then activate.\n\n**Cost:** the Actor charges per result: $9.90 per 1,000 rows on Apify's Free plan, down to $5.00 on Gold, plus $0.00005 per run. `maxResults` caps every run, and only-new mode means videos are never charged twice. Filtered-out videos are free.\n\n*Made by Innovatica, the maker of the Likee Scraper Actor.*",
+        "height": 860,
+        "width": 520
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000020",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Settings\nYour creators (comma-separated @handles, profile links or IDs), videos per creator, the cost cap and the breakout thresholds. Change these, nothing else.",
+        "height": 380,
+        "width": 220,
+        "color": 7
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000021",
+      "name": "Note settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Collect from Likee\nOne HTTP call starts the Actor, waits and returns the rows (up to 300 s; use the async API for bigger jobs). `creatorData: videosAndProfile` adds one profile row per creator. `onlyNewResults` returns only videos earlier runs did not.",
+        "height": 420,
+        "width": 400,
+        "color": 7
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000022",
+      "name": "Note collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Follower history\nProfile rows become one dated line per creator in the **Creators** tab. Chart followers over time.",
+        "height": 320,
+        "width": 440,
+        "color": 5
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000023",
+      "name": "Note history",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Video log\nNew videos with views per day and a breakout flag, appended to the **Videos** tab.",
+        "height": 240,
+        "width": 440,
+        "color": 4
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000024",
+      "name": "Note log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Breakout alert\nOnly videos above both thresholds pass. They are joined into one Slack message, so a quiet day sends nothing.",
+        "height": 260,
+        "width": 700,
+        "color": 3
+      },
+      "id": "7a1d0c2e-5b3f-4e8a-9c21-000000000025",
+      "name": "Note alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Run Likee Scraper on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Likee Scraper on Apify": {
+      "main": [
+        [
+          {
+            "node": "Profile row?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile row?": {
+      "main": [
+        [
+          {
+            "node": "Follower snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Score new videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follower snapshot": {
+      "main": [
+        [
+          {
+            "node": "Append to Creators tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score new videos": {
+      "main": [
+        [
+          {
+            "node": "Append to Videos tab",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Breakout videos only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Breakout videos only": {
+      "main": [
+        [
+          {
+            "node": "Build alert message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert message": {
+      "main": [
+        [
+          {
+            "node": "Send Slack alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
